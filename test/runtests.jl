@@ -1,18 +1,23 @@
 # auto-generated tests from julia-repl docstrings
-using Test, VKcurve, Chevie
+using Test, VKcurve, Chevie, PuiseuxPolynomials
 function mytest(file::String,cmd::String,man::String)
   println(file," ",cmd)
   exec=repr(MIME("text/plain"),eval(Meta.parse(cmd)),context=:limit=>true)
   if endswith(cmd,";") return true end
-  exec=replace(exec,r"\s*$"m=>""); exec=replace(exec,r"\s*$"s=>"")
-  exec=replace(exec,r"^\s*"=>"")
+  exec=replace(exec,r"\s*$"m=>"",r"\s*$"s=>"",r"^\s*"=>"")
   if exec==man return true end
   inds=collect(eachindex(exec))
-  i=inds[findfirst(i->i<=lastindex(man) && exec[i]!=man[i],inds)]
+  i=findfirst(i->i<=lastindex(man) && exec[i]!=man[i],inds)
+  if i==nothing i=ncodeunits(man)+1 else i=inds[i] end
   print("exec=$(repr(exec[i:end]))\nmanl=$(repr(man[i:end]))\n")
   false
 end
 @testset "VKcurve.jl" begin
+@test mytest("VKcurve.jl","using PuiseuxPolynomials, VKcurve","nothing")
+@test mytest("VKcurve.jl","@Mvp x,y","nothing")
+@test mytest("VKcurve.jl","fundamental_group((x+y)*(x-y*im)*(x+2*y))","")
+@test mytest("VKcurve.jl","r=fundamental_group(x^2-y^3);","nothing")
+@test mytest("VKcurve.jl","r","")
 @test mytest("VKcurve.jl","@Mvp x,y","nothing")
 @test mytest("VKcurve.jl","r=fundamental_group(x^2-y^3)","")
 @test mytest("VKcurve.jl","propertynames(r)","(:prop, :presentation, :ismonic, :rawPresentation, :discy, :B, :basepoint, :dispersal, :zeros, :monodromy, :discyFactored, :curveVerticalPart, :curve, :points, :verticallines, :segments, :loops, :roots, :nonVerticalPart, :braids)")
@@ -25,11 +30,14 @@ end
 @test mytest("VKcurve.jl","r.zeros","4-element Vector{Vector{Complex{Rational{BigInt}}}}:\n [5741//8119 + 5741//8119*im, -5741//8119 - 5741//8119*im]\n [0//1 + 1//1*im, 0//1 - 1//1*im]\n [1//1 + 0//1*im, -1//1 + 0//1*im]\n [-5741//8119 + 5741//8119*im, 5741//8119 - 5741//8119*im]")
 @test mytest("VKcurve.jl","r.monodromy","4-element Vector{GarsideElt{Perm{Int16}, BraidMonoid{Perm{Int16}, CoxSym{Int16}}}}:\n (Δ)⁻¹\n Δ\n .\n Δ")
 @test mytest("VKcurve.jl","r.braids","1-element Vector{GarsideElt{Perm{Int16}, BraidMonoid{Perm{Int16}, CoxSym{Int16}}}}:\n Δ³")
+@test mytest("VKcurve.jl","display_balanced(r.presentation)","nothing")
 @test mytest("VKcurve.jl","VKcurve.simp(float(π);prec=10^-6)","355//113")
 @test mytest("VKcurve.jl","p=Pol([1,0,1])","Pol{Int64}: y²+1")
 @test mytest("VKcurve.jl","VKcurve.NewtonRoot(p,1+im,10^-4)","(0//1 + 1//1*im, 3.333333333333333e-7)")
+@test mytest("VKcurve.jl","VKcurve.NewtonRoot(p,1,10^-4;show=true)","nothing")
 @test mytest("VKcurve.jl","p=Pol([1,0,1])","Pol{Int64}: y²+1")
 @test mytest("VKcurve.jl","VKcurve.separate_roots_initial_guess(p,[1+im,1-im],10^5)","2-element Vector{Complex{Rational{BigInt}}}:\n 0//1 + 1//1*im\n 0//1 - 1//1*im")
+@test mytest("VKcurve.jl","VKcurve.separate_roots_initial_guess(p,[1+im,2+im],1000)","nothing")
 @test mytest("VKcurve.jl","@Pol q","Pol{Int64}: q")
 @test mytest("VKcurve.jl","VKcurve.separate_roots(q^2+1,100)","2-element Vector{Complex{Rational{BigInt}}}:\n 0//1 + 1//1*im\n 0//1 - 1//1*im")
 @test mytest("VKcurve.jl","VKcurve.separate_roots((q-1)^2,100)","nothing")
@@ -41,6 +49,9 @@ end
 @test mytest("VKcurve.jl","B=BraidMonoid(coxsym(3))","BraidMonoid(𝔖 ₃)")
 @test mytest("VKcurve.jl","VKcurve.Lbraid2braid([1+im,2+im,3+im],[2+im,1+2im,4-6im],B)","1")
 @test mytest("VKcurve.jl","B=BraidMonoid(coxsym(3))","BraidMonoid(𝔖 ₃)")
-@test mytest("VKcurve.jl","g=VKcurve.VKquotient([B(1,1,1),B(2)])","FreeGroup(a,b,c)/[b⁻¹a⁻¹baba⁻¹,b⁻¹a⁻¹b⁻¹aba,.,.,cb⁻¹,c⁻¹b]")
-@test mytest("VKcurve.jl","p=Presentation(g)","Presentation: 3 generators, 4 relators, total length 16")
+@test mytest("VKcurve.jl","g=VKcurve.VKquotient([B(1,1,1),B(2)])","FreeGroup(a,b,c)/[b⁻a⁻baba⁻,b⁻a⁻b⁻aba,.,.,cb⁻,c⁻b]")
+@test mytest("VKcurve.jl","p=Presentation(g)","Presentation: 3 generators, 4 relators of total length 16")
+@test mytest("VKcurve.jl","display_balanced(p)","nothing")
+@test mytest("VKcurve.jl","simplify(p)","nothing")
+@test mytest("VKcurve.jl","display_balanced(p)","nothing")
 end

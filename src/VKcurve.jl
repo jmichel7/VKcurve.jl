@@ -21,14 +21,14 @@ julia> @Mvp x,y
 ```julia-repl
 julia> fundamental_group((x+y)*(x-y*im)*(x+2*y))
 \u200BPresentation: 3 generators, 2 relators of total length 12
-1: abc=bca
-2: cab=abc
+\u200B1: abc=bca
+\u200B2: cab=abc
 
 julia> r=fundamental_group(x^2-y^3); # the braid group on 3 strands
 \u200BPresentation: 2 generators, 1 relator of total length 6
 
 julia> r
-1: bab=aba
+\u200B1: bab=aba
 ```
 Here we define the variables and then give the curves as argument. Although
 approximate  computations are used  in several places,  they are controlled
@@ -267,11 +267,11 @@ this introduction:
 julia> @Mvp x,y
 
 julia> r=fundamental_group(x^2-y^3)
-Presentation: 2 generators, 1 relator, total length 6
-1: bab=aba
+\u200BPresentation: 2 generators, 1 relator of total length 6
+\u200B1: bab=aba
 
 julia> propertynames(r)
-(:curve, :ismonic, :prop, :rawPresentation, :B, :basepoint, :dispersal, :monodromy, :discyFactored, :segments, :braids, :roots, :nonVerticalPart, :discy, :zeros, :curveVerticalPart, :points, :loops, :presentation)
+(:prop, :presentation, :ismonic, :rawPresentation, :discy, :B, :basepoint, :dispersal, :zeros, :monodromy, :discyFactored, :curveVerticalPart, :curve, :points, :verticallines, :segments, :loops, :roots, :nonVerticalPart, :braids)
 
 julia> r.curve # the given equation
 Mvp{Rational{BigInt}}: (1//1)x²+(-1//1)y³
@@ -1510,10 +1510,10 @@ julia> B=BraidMonoid(coxsym(3))
 BraidMonoid(𝔖 ₃)
 
 julia> g=VKcurve.VKquotient([B(1,1,1),B(2)])
-FreeGroup(a,b,c)/[b⁻¹a⁻¹baba⁻¹,b⁻¹a⁻¹b⁻¹aba,.,.,cb⁻¹,c⁻¹b]
+FreeGroup(a,b,c)/[b⁻a⁻baba⁻,b⁻a⁻b⁻aba,.,.,cb⁻,c⁻b]
 
 julia> p=Presentation(g)
-Presentation: 3 generators, 4 relators, total length 16
+Presentation: 3 generators, 4 relators of total length 16
 
 julia> display_balanced(p)
 \u200B1: c=b

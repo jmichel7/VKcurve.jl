@@ -14,6 +14,7 @@ Reexport = "1"
 
 [extras]
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+PuiseuxPolynomials = "f53aee1f-40be-4d16-bc74-7d339eee78ec"
 
 [targets]
-test = ["Test"]
+test = ["Test", "PuiseuxPolynomials"]
