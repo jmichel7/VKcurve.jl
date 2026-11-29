@@ -18,16 +18,14 @@ julia> using PuiseuxPolynomials, VKcurve
 julia> @Mvp x,y
 ```
 
-```julia-rep1
+```julia-repl
 julia> fundamental_group((x+y)*(x-y*im)*(x+2*y))
-Presentation: 3 generators, 2 relators, total length 12
+\u200BPresentation: 3 generators, 2 relators of total length 12
 1: abc=bca
 2: cab=abc
-```
 
-```julia-repl
 julia> r=fundamental_group(x^2-y^3); # the braid group on 3 strands
-Presentation: 2 generators, 1 relator, total length 6
+\u200BPresentation: 2 generators, 1 relator of total length 6
 
 julia> r
 1: bab=aba
@@ -320,10 +318,9 @@ julia> r.monodromy # monodromy around each r.segment
 julia> r.braids # monodromy around each r.loop
 1-element Vector{GarsideElt{Perm{Int16}, BraidMonoid{Perm{Int16}, CoxSym{Int16}}}}:
  Δ³
-```
-```julia-rep1
+
 julia> display_balanced(r.presentation) # printing of r by default
-1: bab=aba
+\u200B1: bab=aba
 ```
 The  keyword argument `verbose` triggers the  display of information on the
 progress of the computation. It is recommended to set it at 1 or 2 when the
@@ -563,12 +560,10 @@ Pol{Int64}: y²+1
 
 julia> VKcurve.NewtonRoot(p,1+im,10^-4)
 (0//1 + 1//1*im, 3.333333333333333e-7)
-```
 
-```julia-rep1
 julia> VKcurve.NewtonRoot(p,1,10^-4;show=true)
-****** Non-Convergent Newton after 800 iterations ******
-(p, z, precision) = (Pol([1, 0, 1]), -1//1, 0.0001)
+\u200B****** Non-Convergent Newton after 800 iterations ******
+\u200B(p, z, precision) = (Pol([1, 0, 1]), -1//1, 0.0001)
 ```
 """
 function NewtonRoot(p::Pol,z,precision;showall=false,show=false,lim=800)
@@ -615,11 +610,9 @@ julia> VKcurve.separate_roots_initial_guess(p,[1+im,1-im],10^5)
 2-element Vector{Complex{Rational{BigInt}}}:
  0//1 + 1//1*im
  0//1 - 1//1*im
-```
 
-```julia-rep1
 julia> VKcurve.separate_roots_initial_guess(p,[1+im,2+im],1000)
-1 + 1im and 2 + 1im lie in the same attraction basin
+\u200B1 + 1im and 2 + 1im lie in the same attraction basin
 ```
 """
 function separate_roots_initial_guess(p, v, safety)
@@ -1521,21 +1514,19 @@ FreeGroup(a,b,c)/[b⁻¹a⁻¹baba⁻¹,b⁻¹a⁻¹b⁻¹aba,.,.,cb⁻¹,c⁻¹
 
 julia> p=Presentation(g)
 Presentation: 3 generators, 4 relators, total length 16
-```
 
-```julia-rep1
 julia> display_balanced(p)
-1: c=b
-2: b=c
-3: bab=aba
-4: aba=bab
+\u200B1: c=b
+\u200B2: b=c
+\u200B3: bab=aba
+\u200B4: aba=bab
 
 julia> simplify(p)
-Presentation: 2 generators, 1 relator, total length 6
-Presentation: 2 generators, 1 relator, total length 6
+\u200BPresentation: 2 generators, 1 relator, total length 6
+\u200BPresentation: 2 generators, 1 relator, total length 6
 
 julia> display_balanced(p)
-1: bab=aba
+\u200B1: bab=aba
 ```
 """
 function VKquotient(braids)
