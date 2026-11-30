@@ -21,14 +21,14 @@ julia> @Mvp x,y
 ```julia-repl
 julia> fundamental_group((x+y)*(x-y*im)*(x+2*y))
 \u200BPresentation: 3 generators, 2 relators of total length 12
-\u200B1: abc=bca
-\u200B2: cab=abc
+1: cab=abc
+2: cab=bca
 
 julia> r=fundamental_group(x^2-y^3); # the braid group on 3 strands
 \u200BPresentation: 2 generators, 1 relator of total length 6
 
 julia> r
-\u200B1: bab=aba
+1: aba=bab
 ```
 Here we define the variables and then give the curves as argument. Although
 approximate  computations are used  in several places,  they are controlled
@@ -212,12 +212,16 @@ VK.showallnewton=false
 VK.NewtonLim=800
 VK.AdaptivityFactor=10
 VK.shrinkBraid=false
+VK.showSingularProj=VK.showBraiding=VK.showLoops=VK.showAction=
+VK.showInsideSegments=VK.showWorst=VK.showZeros=false
+VK.showSegments=VK.showgetbraid=VK.showRoots=false
+VK.showNewton=false
 
 @GapObj struct VKrec end
 
 function Base.show(io::IO,r::VKrec)
-  if haskey(r,:presentation) display_balanced(r.presentation)
-  else xdisplay(r.prop)
+  if haskey(r,:presentation) display_balanced(io,r.presentation)
+  else xdisplay(io,r.prop)
   end
 end
 
@@ -228,7 +232,7 @@ Base.gcd(a::Complex{<:Rational{<:Integer}},b::Complex{<:Rational{<:Integer}})=on
 # Here `r.curve` us assumed a quadratfrei `Mvp` in `x,y` with coefficients
 # in `x` of gcd .verticalPart, quotient nonVerticalPart
 function Discy(r)
-  d=Pol(discriminant(Pol(r.nonVerticalPart,:x)))
+  d=Pol(improve_type(discriminant(Pol(r.nonVerticalPart,:x))))
   if iszero(d)
     error("Discriminant is 0 but ", r.curve," should be quadratfrei")
   end
@@ -268,7 +272,7 @@ julia> @Mvp x,y
 
 julia> r=fundamental_group(x^2-y^3)
 \u200BPresentation: 2 generators, 1 relator of total length 6
-\u200B1: bab=aba
+1: aba=bab
 
 julia> propertynames(r)
 (:prop, :presentation, :ismonic, :rawPresentation, :discy, :B, :basepoint, :dispersal, :zeros, :monodromy, :discyFactored, :curveVerticalPart, :curve, :points, :verticallines, :segments, :loops, :roots, :nonVerticalPart, :braids)
@@ -277,14 +281,14 @@ julia> r.curve # the given equation
 Mvp{Rational{BigInt}}: (1//1)x²+(-1//1)y³
 
 julia> Pol(:y);r.discy # its discriminant wrt x
-Pol{Rational{BigInt}}: y
+Pol{Rational{Int64}}: y
 
 julia> r.roots  # roots of the discriminant
-1-element Vector{Rational{BigInt}}:
+1-element Vector{Rational{Int64}}:
  0
 
 julia> r.points # for points, segments and loops see loops_around_punctures
-4-element Vector{Complex{Rational{BigInt}}}:
+4-element Vector{Complex{Rational{Int64}}}:
   0//1 - 1//1*im
  -1//1 + 0//1*im
   1//1 + 0//1*im
@@ -356,7 +360,10 @@ function Chevie.fundamental_group(curve::Mvp;verbose=0,abort=0)
        eltype(curve)<:Rational{<:Integer})
     error("curve coefficients must be complex or real rationals or integers")
   end
-  d=gcd(curve, derivative(curve,:x))
+#  we should make coefficients(curve) in  Complex{Rational}
+# r.curveVerticalPart: gcd(coefficients(r.curve,:x)) (an Mvp in y).
+  r.curveVerticalPart=gcd(Pol.(values(coefficients(curve,:x))))
+  d=gcd(exactdiv(curve,r.curveVerticalPart(Mvp(:y))), derivative(curve,:x))
   if degree(d,:x)>0
     xprintln("**** Warning: curve is not quadratfrei: dividing by ", d)
   end
@@ -364,9 +371,6 @@ function Chevie.fundamental_group(curve::Mvp;verbose=0,abort=0)
 #  record with fields .curve and .ismonic if the curve is monic in x
   r.curve=curve
   r.ismonic=degree(Pol(curve,:x)[end])==0
-#  we should make coefficients(curve) in  Complex{Rational}
-# r.curveVerticalPart: gcd(coefficients(r.curve,:x)) (an Mvp in y).
-  r.curveVerticalPart=gcd(Pol.(values(coefficients(r.curve,:x))))
   if VK.showRoots && degree(r.curveVerticalPart)>0
     println("Curve has ",degree(r.curveVerticalPart)," linear factors in y")
   end
@@ -897,7 +901,7 @@ segment to a zero of `r.discy` is guaranteed `>= d-d/S'-d/S`.
 """
 function loops_around_punctures(originalroots)
 # tol=first(nearest_pair(originalroots))
-  roots=originalroots*(1+0im)
+  roots=originalroots*(1+0im)*1//1
   n=length(roots)
   if n==1 return [roots[1].+[1,im,-1,-im,1]] end
   average=sum(roots)/n
@@ -1211,7 +1215,7 @@ Base.setindex!(p::Pol{T},x::T,i::Integer) where T=p.c[i+1-p.v]=x
 # [third input and second output is an adaptive factor to
 #  accelerate the computation]
 function Sturm(pp::Pol, tm, adapt::Integer)
-  q=Pol()
+  q=Pol([eltype(pp)(1)],1)
   pol=pp((1-q)*tm+q)
   if pol[0]<=0
     println("!!!Sturm tm=$tm pp(tm)=",Float32(pp(tm)),"<0")
