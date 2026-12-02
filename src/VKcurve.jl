@@ -232,7 +232,7 @@ Base.gcd(a::Complex{<:Rational{<:Integer}},b::Complex{<:Rational{<:Integer}})=on
 # Here `r.curve` us assumed a quadratfrei `Mvp` in `x,y` with coefficients
 # in `x` of gcd .verticalPart, quotient nonVerticalPart
 function Discy(r)
-  d=Pol(improve_type(discriminant(Pol(r.nonVerticalPart,:x))))
+  d=Pol(Mvp(discriminant(Pol(r.nonVerticalPart,:x))))
   if iszero(d)
     error("Discriminant is 0 but ", r.curve," should be quadratfrei")
   end
@@ -517,7 +517,7 @@ end
 """
 `VKcurve.simp(t::Real;prec=10^-15,type=BigInt)`
 
-simplest fraction of type `Rational{T}` approximating `t` closer than prec.
+simplest fraction of type `Rational{type}` approximating `t` closer than prec.
 ```julia-repl
 julia> VKcurve.simp(float(π);prec=10^-6)
 355//113
@@ -1274,7 +1274,7 @@ illustrate  its behavior. Instead,  we explain what  is displayed on screen
 when the user sets `verbose=2`.
 
 What is quoted below is an excerpt of what is printed during the execution of
-```julia_rep1
+```julia-rep1
 julia> fundamental_group((x+3*y)*(x+y-1)*(x-y),verbose=2)
 ......
 segment 1/16 step   1 time=0           ?2?1?3
@@ -1507,7 +1507,7 @@ end
 The  input `braids` is a list `b₁,…,bn`, living in the braid group
 on `m` strings. Each `bᵢ` defines by Hurwitz action an automorphism `φᵢ` of
 the free group `Fₙ`. The function returns the group defined by the abstract
-presentation: ``< f₁,…,fₙ ∣ ∀ i,j φᵢ(fⱼ)=fⱼ >``
+presentation: ``<f₁,…,fₙ ∣ ∀ i,j φᵢ(fⱼ)=fⱼ >``
 
 ```julia-repl
 julia> B=BraidMonoid(coxsym(3))
@@ -1574,7 +1574,7 @@ end
 
 Chevie.gap(x::Complex{<:AbstractFloat})="Complex(evalf(\"$(real(x))\"),evalf(\"$(imag(x))\"))"
 
-data=Dict()
+data=Dict{Int,Mvp}()
 
 x=Mvp(:x);y=Mvp(:y);z=Mvp(:z);t=Mvp(:t);u=Mvp(:u)
 data[23]=discriminant(crg(23))(x,y,z)(;x=1,z=x)
@@ -1592,7 +1592,7 @@ data[34]=
 13608525//50841945969352380915996169*x^4*y^2-2606867429323404078970327//
 1675017448527954334139901265590107596081497211494411528*x^6+
 3269025273548225517660538475128200000//390195840687434028022928452202401489*y^6
-#---------plotting
+#---------plotting using UnicodePlots ----------------------------------
 function _segs(r,v)
   rp=Float64[]
   ip=Float64[]
